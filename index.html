@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Marion Rexho — Web Developer & Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --border: #222222;
+    --accent: #c8f060;
+    --accent2: #60c8f0;
+    --text: #f0ede8;
+    --muted: #777;
+    --card-bg: #141414;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Instrument Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed; width: 10px; height: 10px;
+    background: var(--accent); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+  }
+  .cursor-ring {
+    position: fixed; width: 36px; height: 36px;
+    border: 1.5px solid var(--accent); border-radius: 50%;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s ease, width 0.25s, height 0.25s, opacity 0.2s;
+    opacity: 0.5;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.35;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.4rem 3rem;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  nav.scrolled {
+    background: rgba(10,10,10,0.92);
+    border-color: var(--border);
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 8rem 3rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grid-lines {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.2s forwards;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.35s forwards;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-sub {
+    max-width: 500px;
+    font-size: 1.05rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s forwards;
+  }
+  .hero-cta {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.65s forwards;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.85rem 2rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: all 0.2s;
+    cursor: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0a0a;
+    font-weight: 500;
+  }
+  .btn-primary:hover { background: #d4f570; transform: translateY(-2px); }
+  .btn-ghost {
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-ghost:hover { border-color: var(--text); color: var(--text); transform: translateY(-2px); }
+
+  .hero-scroll-hint {
+    position: absolute; bottom: 2.5rem; left: 3rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 1s forwards;
+  }
+  .hero-scroll-hint::before {
+    content: '';
+    display: block; width: 40px; height: 1px;
+    background: var(--border);
+  }
+
+  /* SECTIONS */
+  section { padding: 7rem 3rem; position: relative; z-index: 1; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    line-height: 1.05;
+    margin-bottom: 4rem;
+    letter-spacing: -0.02em;
+  }
+
+  /* ABOUT */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+  }
+  .about-text p {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: #bbb;
+    margin-bottom: 1.4rem;
+  }
+  .about-text p strong { color: var(--text); }
+  .skills-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .skill-item {
+    background: var(--card-bg);
+    padding: 1.2rem 1.4rem;
+    transition: background 0.2s;
+  }
+  .skill-item:hover { background: #1a1a1a; }
+  .skill-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent2);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+  .skill-detail {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* PROJECTS */
+  #projects { background: var(--surface); }
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .project-card {
+    background: var(--card-bg);
+    padding: 2.5rem;
+    display: flex; flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.25s;
+  }
+  .project-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--accent), var(--accent2));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s ease;
+  }
+  .project-card:hover { background: #171717; }
+  .project-card:hover::before { transform: scaleX(1); }
+  .project-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 1.8rem;
+  }
+  .project-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    margin-bottom: 0.6rem;
+    letter-spacing: -0.01em;
+  }
+  .project-type {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+  }
+  .project-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.7;
+    flex: 1;
+    margin-bottom: 2rem;
+  }
+  .project-tags {
+    display: flex; flex-wrap: wrap; gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 2px;
+  }
+  .project-link {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: gap 0.2s;
+    cursor: none;
+  }
+  .project-link:hover { gap: 0.9rem; }
+  .project-link svg { width: 14px; height: 14px; }
+
+  /* CONTACT */
+  .contact-inner {
+    max-width: 680px;
+  }
+  .contact-inner p {
+    font-size: 1.05rem;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 3rem;
+  }
+  .contact-links {
+    display: flex; flex-direction: column; gap: 0;
+    border: 1px solid var(--border);
+  }
+  .contact-row {
+    display: flex; align-items: center;
+    padding: 1.2rem 1.6rem;
+    border-bottom: 1px solid var(--border);
+    gap: 1.5rem;
+    text-decoration: none;
+    color: var(--text);
+    transition: background 0.2s;
+    cursor: none;
+  }
+  .contact-row:last-child { border-bottom: none; }
+  .contact-row:hover { background: var(--surface); }
+  .contact-row-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    min-width: 90px;
+  }
+  .contact-row-val {
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+  .contact-row-arrow {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 1.1rem;
+    transition: transform 0.2s, color 0.2s;
+  }
+  .contact-row:hover .contact-row-arrow { transform: translateX(4px); color: var(--accent); }
+
+  /* FOOTER */
+  footer {
+    padding: 2rem 3rem;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    position: relative; z-index: 1;
+  }
+  footer p {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  footer span { color: var(--accent); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .reveal {
+    opacity: 0; transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { padding: 7rem 1.5rem 3rem; }
+    section { padding: 5rem 1.5rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .projects-grid { grid-template-columns: 1fr; }
+    footer { padding: 1.5rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">MR_DEV</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Work</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid-lines"></div>
+  <p class="hero-tag">// Available for remote work</p>
+  <h1>Marion<br/><em>Rexho</em><br/>Dev.</h1>
+  <p class="hero-sub">WordPress developer & web designer crafting fast, conversion-focused digital experiences. Based in Houston — working everywhere.</p>
+  <div class="hero-cta">
+    <a href="#projects" class="btn btn-primary">View my work ↓</a>
+    <a href="#contact" class="btn btn-ghost">Get in touch</a>
+  </div>
+  <p class="hero-scroll-hint">Scroll to explore</p>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <p class="section-label reveal">// 01 — About</p>
+  <h2 class="section-title reveal">Building things<br/>that <em style="font-style:italic; color:var(--accent)">work.</em></h2>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>I'm a self-taught web developer and designer with <strong>6+ years</strong> of experience building websites and digital products for clients across industries. I specialize in <strong>WordPress development</strong> — custom themes, plugin builds, WooCommerce, and performance-tuned sites that actually convert.</p>
+      <p>Currently pursuing a <strong>B.S. in Computer Science</strong> at the University of Houston (4.0 GPA), continuously deepening my foundations in systems, data, and architecture.</p>
+      <p>I work fully remote, move fast, communicate clearly, and care about the details that make the difference between a site that looks good and one that <strong>performs.</strong></p>
+    </div>
+    <div class="skills-grid reveal">
+      <div class="skill-item">
+        <div class="skill-name">WordPress</div>
+        <div class="skill-detail">Custom themes, plugins, WooCommerce, ACF, REST API</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name">Front-End</div>
+        <div class="skill-detail">HTML5, CSS3, JavaScript (ES6+), responsive design</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name">Back-End</div>
+        <div class="skill-detail">PHP, MySQL, RESTful API integration</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name">UI / UX</div>
+        <div class="skill-detail">Figma, conversion-focused layouts, accessibility</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name">Performance</div>
+        <div class="skill-detail">Core Web Vitals, caching, SEO optimization</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name">Tools</div>
+        <div class="skill-detail">Git, Framer, Elementor, browser DevTools</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <p class="section-label reveal">// 02 — Selected Work</p>
+  <h2 class="section-title reveal">Live projects<br/><em style="font-style:italic; color:var(--accent2)">I built.</em></h2>
+  <div class="projects-grid">
+
+    <!-- tokaccs -->
+    <div class="project-card reveal">
+      <p class="project-num">01 / 04</p>
+      <h3 class="project-title">TokAccs</h3>
+      <p class="project-type">E-Commerce / Digital Marketplace</p>
+      <p class="project-desc">A full conversion-focused landing page for a TikTok account marketplace. Built for speed and trust — clear value proposition, streamlined purchase flow, and mobile-first layout designed to turn visitors into buyers.</p>
+      <div class="project-tags">
+        <span class="tag">Landing Page</span>
+        <span class="tag">E-Commerce</span>
+        <span class="tag">Conversion UX</span>
+        <span class="tag">Mobile-First</span>
+      </div>
+      <a href="https://tokaccs.com" target="_blank" rel="noopener" class="project-link">
+        Visit live site
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+      </a>
+    </div>
+
+    <!-- autoxdm -->
+    <div class="project-card reveal">
+      <p class="project-num">02 / 04</p>
+      <h3 class="project-title">AutoXDM</h3>
+      <p class="project-type">SaaS / Lead Generation</p>
+      <p class="project-desc">Marketing landing page for a SaaS automation tool. Focused on driving sign-ups through persuasive copywriting, strong visual hierarchy, and a clean, high-trust layout. Optimized for speed and SEO.</p>
+      <div class="project-tags">
+        <span class="tag">SaaS</span>
+        <span class="tag">Lead Gen</span>
+        <span class="tag">SEO</span>
+        <span class="tag">Performance</span>
+      </div>
+      <a href="https://autoxdm.com" target="_blank" rel="noopener" class="project-link">
+        Visit live site
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+      </a>
+    </div>
+
+    <!-- carfaxcheapest -->
+    <div class="project-card reveal">
+      <p class="project-num">03 / 04</p>
+      <h3 class="project-title">CheapCarfax</h3>
+      <p class="project-type">Service / Multi-Page Website</p>
+      <p class="project-desc">A fully built multi-page service site with custom pricing tiers, VIN lookup functionality, Stripe checkout integration, and a polished FAQ and reviews system. Demonstrates full-stack front-end execution and real-world e-commerce patterns.</p>
+      <div class="project-tags">
+        <span class="tag">Multi-Page</span>
+        <span class="tag">Stripe Integration</span>
+        <span class="tag">Custom JS</span>
+        <span class="tag">UX Design</span>
+      </div>
+      <a href="https://carfaxcheapest.com" target="_blank" rel="noopener" class="project-link">
+        Visit live site
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+      </a>
+    </div>
+
+    <!-- rivor -->
+    <div class="project-card reveal">
+      <p class="project-num">04 / 04</p>
+      <h3 class="project-title">Rivor</h3>
+      <p class="project-type">Agency / Branding Site</p>
+      <p class="project-desc">Brand and web presence for a Texas-based startup agency. Full service site with animated sections, pricing plans, testimonials, and a contact system. Designed to build credibility and generate inbound leads for a creative services company.</p>
+      <div class="project-tags">
+        <span class="tag">Branding</span>
+        <span class="tag">Agency Site</span>
+        <span class="tag">Animation</span>
+        <span class="tag">Framer</span>
+      </div>
+      <a href="https://rivor.framer.website" target="_blank" rel="noopener" class="project-link">
+        Visit live site
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <p class="section-label reveal">// 03 — Contact</p>
+  <h2 class="section-title reveal">Let's work<br/><em style="font-style:italic; color:var(--accent)">together.</em></h2>
+  <div class="contact-inner">
+    <p class="reveal">I'm available for freelance projects and full-time remote roles. Fast turnaround, clear communication, and work that ships on time.</p>
+    <div class="contact-links reveal">
+      <a href="mailto:marionrexho@gmail.com" class="contact-row">
+        <span class="contact-row-label">Email</span>
+        <span class="contact-row-val">marionrexho@gmail.com</span>
+        <span class="contact-row-arrow">→</span>
+      </a>
+      <a href="tel:3463038880" class="contact-row">
+        <span class="contact-row-label">Phone</span>
+        <span class="contact-row-val">(346) 303-8880</span>
+        <span class="contact-row-arrow">→</span>
+      </a>
+      <div class="contact-row" style="cursor:default;">
+        <span class="contact-row-label">Location</span>
+        <span class="contact-row-val">Houston, TX — Remote USA</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 <span>Marion Rexho</span> — Web Developer & Designer</p>
+  <p>Built with <span>HTML / CSS / JS</span></p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '6px'; cursor.style.height = '6px';
+      ring.style.width = '48px'; ring.style.height = '48px'; ring.style.opacity = '0.8';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '10px'; cursor.style.height = '10px';
+      ring.style.width = '36px'; ring.style.height = '36px'; ring.style.opacity = '0.5';
+    });
+  });
+
+  // Nav scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
